@@ -25,7 +25,7 @@
                 </form>
                 <div class="bg-light rounded p-3 mt-4 small">
                     <strong>Cuentas de demostración</strong><br>
-                    //
+
                     Administrador: <code>admin</code> / <code>admin123</code>
                 </div>
             </div>
