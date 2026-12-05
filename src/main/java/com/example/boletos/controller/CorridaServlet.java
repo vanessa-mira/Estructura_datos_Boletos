@@ -47,7 +47,9 @@ public class CorridaServlet extends HttpServlet {
             default -> { // inicio: pantalla del boceto
                 request.setAttribute("ciudades", rutaDao.getCiudades());
                 request.setAttribute("hoy", LocalDate.now().toString());
+                request.setAttribute("salidas", corridaDao.getProximas(1000));
                 request.getRequestDispatcher("inicio.jsp").forward(request, response);
+
             }
         }
     }

@@ -88,7 +88,8 @@ public class CorridaDao implements Dao<Corrida, Integer> {
                             && contiene(c.getRuta().getOrigen(), origen)
                             && contiene(c.getRuta().getDestino(), destino)
                             && (fecha == null || c.getFecha().equals(fecha))
-                            && (horaDesde == null || !c.getHora().isBefore(horaDesde)));
+                            && (horaDesde == null || c.getHora().equals(horaDesde)));
+
             List<Corrida> resultado = encontradas.toList();
             // CAMBIADO: primero por hora; como merge sort es estable, al ordenar despues
             // por precio las corridas con el mismo precio se quedan ordenadas por hora.

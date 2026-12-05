@@ -21,19 +21,27 @@
                     <div class="row g-3">
                         <div class="col-md-6">
                             <label class="form-label fw-semibold">De</label>
-                            <input type="text" name="origen" list="ciudades" class="form-control" placeholder="Ciudad de origen" required>
+                            <select name="origen" id="origen" class="form-select" required>
+                                <option value="">Elige el origen</option>
+                            </select>
                         </div>
                         <div class="col-md-6">
                             <label class="form-label fw-semibold">A</label>
-                            <input type="text" name="destino" list="ciudades" class="form-control" placeholder="Ciudad de destino" required>
+                            <select name="destino" id="destino" class="form-select" required disabled>
+                                <option value="">Primero elige el origen</option>
+                            </select>
                         </div>
-                        <datalist id="ciudades">
-                            <c:forEach items="${ciudades}" var="ciudad"><option value="${ciudad}"></option></c:forEach>
-                        </datalist>
-
-                        <div class="col-12">
-                             <label class="form-label fw-semibold">Fecha de salida</label>
-                             <input type="date" name="fecha" class="form-control" value="${hoy}" min="${hoy}" required>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Fecha de salida</label>
+                            <select name="fecha" id="fecha" class="form-select" required disabled>
+                                <option value="">Primero elige el destino</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Horario</label>
+                            <select name="hora" id="hora" class="form-select" disabled>
+                                <option value="">Primero elige la fecha</option>
+                            </select>
                         </div>
                     </div>
 
@@ -81,6 +89,69 @@
 </div>
 
 <script>
+    // Corridas que todavia se pueden vender (vienen del servidor, ya ordenadas por salida)
+    var salidas = [
+            <c:forEach items="${salidas}" var="s">{o: "<c:out value='${s.ruta.origen}'/>", d: "<c:out value='${s.ruta.destino}'/>", f: "${s.fechaIso}", ft: "${s.fechaTexto}", h: "${s.horaTexto}", libres: ${s.libres}},
+        </c:forEach>
+    ];
+
+    var origen = document.getElementById('origen');
+    var destino = document.getElementById('destino');
+    var fecha = document.getElementById('fecha');
+    var hora = document.getElementById('hora');
+
+    // Convierte entidades HTML (por ejemplo &#039;) de vuelta a texto normal
+    function texto(t) {
+        var tmp = document.createElement('textarea');
+        tmp.innerHTML = t;
+        return tmp.value;
+    }
+    salidas.forEach(function (s) { s.o = texto(s.o); s.d = texto(s.d); });
+
+    // Llena un select con opciones [valor, etiqueta] sin repetir
+    function llenar(select, inicial, opciones) {
+        select.innerHTML = '';
+        select.appendChild(new Option(inicial, ''));
+        var vistos = [];
+        opciones.forEach(function (op) {
+            if (vistos.indexOf(op[0]) !== -1) return;
+            vistos.push(op[0]);
+            select.appendChild(new Option(op[1], op[0]));
+        });
+        select.disabled = vistos.length === 0;
+    }
+
+    function delaRuta(s) { return s.o === origen.value && s.d === destino.value; }
+
+    // 1) Origenes que tienen corridas
+    llenar(origen, 'Elige el origen',
+        salidas.map(function (s) { return [s.o, s.o]; }).sort());
+
+    // 2) Al elegir origen: solo los destinos a los que hay viajes desde ahi
+    origen.addEventListener('change', function () {
+        llenar(destino, 'Elige el destino', salidas
+            .filter(function (s) { return s.o === origen.value; })
+            .map(function (s) { return [s.d, s.d]; }).sort());
+        llenar(fecha, 'Primero elige el destino', []);
+        llenar(hora, 'Primero elige la fecha', []);
+    });
+
+    // 3) Al elegir destino: solo las fechas con salidas de esa ruta
+    destino.addEventListener('change', function () {
+        llenar(fecha, 'Elige la fecha', salidas.filter(delaRuta)
+            .map(function (s) { return [s.f, s.ft]; }));
+        llenar(hora, 'Primero elige la fecha', []);
+    });
+
+    // 4) Al elegir fecha: solo los horarios guardados para esa ruta y ese dia
+    fecha.addEventListener('change', function () {
+        llenar(hora, 'Todos los horarios', salidas
+            .filter(function (s) { return delaRuta(s) && s.f === fecha.value; })
+            .map(function (s) {
+                return [s.h, s.h + ' hrs · ' + (s.libres > 0 ? s.libres + ' lugares' : 'llena (lista de espera)')];
+            }));
+    });
+
     document.querySelectorAll('.stepper').forEach(function (s) {
         var input = s.querySelector('input');
         s.querySelectorAll('button').forEach(function (b) {
