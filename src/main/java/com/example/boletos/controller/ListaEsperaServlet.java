@@ -16,6 +16,7 @@ import java.io.IOException;
 public class ListaEsperaServlet extends HttpServlet {
     private final ListaEsperaDao dao = new ListaEsperaDao();
 
+
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response) throws IOException {
         int idCorrida = Util.entero(request.getParameter("idCorrida"), -1);
