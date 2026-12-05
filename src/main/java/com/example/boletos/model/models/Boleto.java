@@ -26,6 +26,18 @@ public class Boleto {
         this.vendedor = vendedor;
         this.fechaVenta = LocalDateTime.now();
     }
+    public Boleto(String folio, Corrida corrida, int asiento, Pasajero pasajero, double precioPagado,
+                  String vendedor, LocalDateTime fechaVenta, EstadoBoleto estado, double reembolso) {
+        this.folio = folio;
+        this.corrida = corrida;
+        this.asiento = asiento;
+        this.pasajero = pasajero;
+        this.precioPagado = precioPagado;
+        this.vendedor = vendedor;
+        this.fechaVenta = fechaVenta;
+        this.estado = estado;
+        this.reembolso = reembolso;
+    }
 
     public String getFolio() { return folio; }
     public Corrida getCorrida() { return corrida; }

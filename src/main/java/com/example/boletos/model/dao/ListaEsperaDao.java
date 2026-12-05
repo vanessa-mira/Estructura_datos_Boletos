@@ -1,6 +1,7 @@
 package com.example.boletos.model.dao;
 
 import com.example.boletos.DB.BaseDatos;
+import com.example.boletos.DB.Persistencia;
 import com.example.boletos.model.models.Corrida;
 import com.example.boletos.model.models.Pasajero;
 
@@ -28,6 +29,7 @@ public class ListaEsperaDao {
                 throw new IllegalStateException("La corrida aún tiene asientos libres, no hace falta lista de espera.");
             }
             corrida.getListaEspera().encolar(pasajero);
+            Persistencia.encolarEspera(corrida.getId(), pasajero);    // NUEVO
             return corrida.getListaEspera().tamanio();
         }
     }

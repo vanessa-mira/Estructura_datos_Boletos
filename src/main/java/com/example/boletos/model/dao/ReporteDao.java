@@ -5,7 +5,7 @@ import com.example.boletos.model.models.Boleto;
 
 import java.util.Map;
 import java.util.TreeMap;
-
+import com.example.boletos.DB.Persistencia;
 /** Funcion 10: reportes de ventas e ingresos (solo lectura). */
 public class ReporteDao {
     public static class Reporte {

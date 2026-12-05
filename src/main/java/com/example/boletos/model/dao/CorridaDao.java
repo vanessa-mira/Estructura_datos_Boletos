@@ -1,7 +1,9 @@
 package com.example.boletos.model.dao;
 
 import com.example.boletos.DB.BaseDatos;
+import com.example.boletos.DB.Persistencia;
 import com.example.boletos.estructuras.ListaSimple;
+import com.example.boletos.estructuras.Ordenamiento;
 import com.example.boletos.model.models.Corrida;
 
 import java.text.Normalizer;
@@ -19,16 +21,17 @@ public class CorridaDao implements Dao<Corrida, Integer> {
         synchronized (BaseDatos.LOCK) {
             corrida.setId(db.siguienteIdCorrida());
             db.corridas.agregar(corrida);
+            Persistencia.guardarCorrida(corrida);                     // NUEVO
             return true;
         }
     }
 
-    /** Todas las corridas ordenadas por fecha y hora de salida. */
+    /** Todas las corridas ordenadas por fecha y hora de salida (MERGE SORT propio). */
     @Override
     public List<Corrida> getAll() {
         synchronized (BaseDatos.LOCK) {
             List<Corrida> lista = db.corridas.toList();
-            lista.sort(Comparator.comparing(Corrida::getSalida));
+            Ordenamiento.mergeSort(lista, Comparator.comparing(Corrida::getSalida));   // CAMBIADO
             return lista;
         }
     }
@@ -47,6 +50,7 @@ public class CorridaDao implements Dao<Corrida, Integer> {
             Corrida actual = getById(nueva.getId());
             if (actual == null) return false;
             actual.setCancelada(nueva.isCancelada());
+            Persistencia.guardarCorrida(actual);                      // NUEVO
             return true;
         }
     }
@@ -57,7 +61,9 @@ public class CorridaDao implements Dao<Corrida, Integer> {
         synchronized (BaseDatos.LOCK) {
             Corrida c = getById(id);
             if (c == null || c.getOcupados() > 0) return false;
-            return db.corridas.eliminar(x -> x == c);
+            boolean ok = db.corridas.eliminar(x -> x == c);           // CAMBIADO
+            if (ok) Persistencia.borrarCorrida(id);
+            return ok;
         }
     }
 
@@ -73,6 +79,7 @@ public class CorridaDao implements Dao<Corrida, Integer> {
     /**
      * Funcion 1: consultar corridas disponibles. Los filtros vacios se ignoran.
      * orden: "precio" o cualquier otro valor (por fecha y hora de salida).
+     * El filtrado usa la LISTA ENLAZADA y el orden se hace con MERGE SORT.
      */
     public List<Corrida> buscar(String origen, String destino, LocalDate fecha, LocalTime horaDesde, String orden) {
         synchronized (BaseDatos.LOCK) {
@@ -83,11 +90,11 @@ public class CorridaDao implements Dao<Corrida, Integer> {
                             && (fecha == null || c.getFecha().equals(fecha))
                             && (horaDesde == null || !c.getHora().isBefore(horaDesde)));
             List<Corrida> resultado = encontradas.toList();
+            // CAMBIADO: primero por hora; como merge sort es estable, al ordenar despues
+            // por precio las corridas con el mismo precio se quedan ordenadas por hora.
+            Ordenamiento.mergeSort(resultado, Comparator.comparing(Corrida::getSalida));
             if ("precio".equals(orden)) {
-                resultado.sort(Comparator.comparingDouble((Corrida c) -> c.getRuta().getPrecioBase())
-                        .thenComparing(Corrida::getSalida));
-            } else {
-                resultado.sort(Comparator.comparing(Corrida::getSalida));
+                Ordenamiento.mergeSort(resultado, Comparator.comparingDouble((Corrida c) -> c.getRuta().getPrecioBase()));
             }
             return resultado;
         }

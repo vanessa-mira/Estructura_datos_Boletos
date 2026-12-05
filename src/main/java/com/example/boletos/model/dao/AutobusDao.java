@@ -1,6 +1,7 @@
 package com.example.boletos.model.dao;
 
 import com.example.boletos.DB.BaseDatos;
+import com.example.boletos.DB.Persistencia;
 import com.example.boletos.model.models.Autobus;
 
 import java.util.List;
@@ -14,6 +15,7 @@ public class AutobusDao implements Dao<Autobus, String> {
         synchronized (BaseDatos.LOCK) {
             if (getById(autobus.getNumeroEconomico()) != null) return false;
             db.autobuses.agregar(autobus);
+            Persistencia.guardarAutobus(autobus);                     // NUEVO
             return true;
         }
     }
@@ -39,6 +41,7 @@ public class AutobusDao implements Dao<Autobus, String> {
             Autobus actual = getById(nuevo.getNumeroEconomico());
             if (actual == null) return false;
             actual.setPlacas(nuevo.getPlacas());
+            Persistencia.guardarAutobus(actual);                      // NUEVO
             return true;
         }
     }
@@ -49,7 +52,9 @@ public class AutobusDao implements Dao<Autobus, String> {
             Autobus a = getById(numeroEconomico);
             if (a == null) return false;
             if (db.corridas.buscar(c -> c.getAutobus() == a) != null) return false;
-            return db.autobuses.eliminar(x -> x == a);
+            boolean ok = db.autobuses.eliminar(x -> x == a);          // CAMBIADO
+            if (ok) Persistencia.borrarAutobus(a.getNumeroEconomico());
+            return ok;
         }
     }
 }

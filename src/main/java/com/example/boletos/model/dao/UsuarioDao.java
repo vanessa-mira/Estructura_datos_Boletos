@@ -1,6 +1,7 @@
 package com.example.boletos.model.dao;
 
 import com.example.boletos.DB.BaseDatos;
+import com.example.boletos.DB.Persistencia;
 import com.example.boletos.model.models.Usuario;
 
 import java.util.List;
@@ -15,6 +16,7 @@ public class UsuarioDao implements Dao<Usuario, Integer> {
             if (existe(usuario.getUsuario())) return false;
             usuario.setId(db.siguienteIdUsuario());
             db.usuarios.agregar(usuario);
+            Persistencia.guardarUsuario(usuario);                     // NUEVO
             return true;
         }
     }
@@ -41,6 +43,7 @@ public class UsuarioDao implements Dao<Usuario, Integer> {
             actual.setNombre(nuevo.getNombre());
             actual.setContrasena(nuevo.getContrasena());
             actual.setRol(nuevo.getRol());
+            Persistencia.guardarUsuario(actual);                      // NUEVO
             return true;
         }
     }
@@ -48,7 +51,9 @@ public class UsuarioDao implements Dao<Usuario, Integer> {
     @Override
     public boolean delete(Integer id) {
         synchronized (BaseDatos.LOCK) {
-            return db.usuarios.eliminar(u -> u.getId() == id);
+            boolean ok = db.usuarios.eliminar(u -> u.getId() == id);  // CAMBIADO
+            if (ok) Persistencia.borrarUsuario(id);
+            return ok;
         }
     }
 

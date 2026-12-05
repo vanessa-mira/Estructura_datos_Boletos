@@ -7,6 +7,10 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
 import java.util.Random;
+import java.sql.Connection;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
 
 /**
  * "Base de datos" en memoria (reemplaza a OracleConnectApp del proyecto de eventos).
@@ -36,7 +40,19 @@ public final class BaseDatos {
     private int sigFolio = 1;
 
     private BaseDatos() {
+        boolean hayMySQL = Persistencia.iniciar();
+        try {
+            if (hayMySQL && !Persistencia.estaVacia()) {
+                cargarDesdeMySQL();
+                return;
+            }
+        } catch (SQLException e) {
+            System.err.println("[BD] Error al leer MySQL: " + e.getMessage());
+        }
         cargarDatosDeEjemplo();
+        if (hayMySQL) {
+            guardarTodoEnMySQL();
+        }
     }
 
     public int siguienteIdRuta() { return sigRuta++; }
@@ -51,6 +67,92 @@ public final class BaseDatos {
                 corrida.getRuta().precioPara(pasajero.getTipo()), vendedor);
         boletos.agregar(boleto);
         return boleto;
+    }
+    /** Lee todas las tablas de MySQL y llena las listas, las matrices y las colas. */
+    private void cargarDesdeMySQL() throws SQLException {
+        try (Connection con = Persistencia.conectar(); Statement st = con.createStatement()) {
+            try (ResultSet rs = st.executeQuery("SELECT * FROM usuarios ORDER BY id")) {
+                while (rs.next()) {
+                    usuarios.agregar(new Usuario(rs.getInt("id"), rs.getString("nombre"), rs.getString("usuario"),
+                            rs.getString("contrasena"), Rol.deId(rs.getInt("id_rol"))));
+                    sigUsuario = Math.max(sigUsuario, rs.getInt("id") + 1);
+                }
+            }
+            try (ResultSet rs = st.executeQuery("SELECT * FROM rutas ORDER BY id")) {
+                while (rs.next()) {
+                    rutas.agregar(new Ruta(rs.getInt("id"), rs.getString("origen"), rs.getString("destino"),
+                            rs.getString("duracion"), rs.getDouble("precio_base")));
+                    sigRuta = Math.max(sigRuta, rs.getInt("id") + 1);
+                }
+            }
+            try (ResultSet rs = st.executeQuery("SELECT * FROM autobuses")) {
+                while (rs.next()) {
+                    autobuses.agregar(new Autobus(rs.getString("numero_economico"), rs.getString("placas"),
+                            rs.getInt("capacidad")));
+                }
+            }
+            try (ResultSet rs = st.executeQuery("SELECT * FROM corridas ORDER BY id")) {
+                while (rs.next()) {
+                    int idRuta = rs.getInt("id_ruta");
+                    String numBus = rs.getString("numero_autobus");
+                    Corrida c = new Corrida(rs.getInt("id"),
+                            rutas.buscar(r -> r.getIdRuta() == idRuta),
+                            autobuses.buscar(a -> a.getNumeroEconomico().equals(numBus)),
+                            rs.getDate("fecha").toLocalDate(), rs.getTime("hora").toLocalTime());
+                    c.setCancelada(rs.getBoolean("cancelada"));
+                    corridas.agregar(c);
+                    sigCorrida = Math.max(sigCorrida, c.getId() + 1);
+                }
+            }
+            // ORDER BY folio: la lista queda ordenada (necesario para la busqueda binaria)
+            try (ResultSet rs = st.executeQuery("SELECT * FROM boletos ORDER BY folio")) {
+                while (rs.next()) {
+                    int idCorrida = rs.getInt("id_corrida");
+                    Corrida c = corridas.buscar(x -> x.getId() == idCorrida);
+                    Pasajero p = new Pasajero(rs.getString("pasajero_nombre"), rs.getInt("pasajero_edad"),
+                            TipoPasajero.valueOf(rs.getString("pasajero_tipo")));
+                    Boleto b = new Boleto(rs.getString("folio"), c, rs.getInt("asiento"), p,
+                            rs.getDouble("precio_pagado"), rs.getString("vendedor"),
+                            rs.getTimestamp("fecha_venta").toLocalDateTime(),
+                            EstadoBoleto.valueOf(rs.getString("estado")), rs.getDouble("reembolso"));
+                    boletos.agregar(b);
+                    if (b.isVigente()) {
+                        c.getMapa().ocupar(b.getAsiento(), b.getFolio()); // se vuelve a llenar la MATRIZ
+                    }
+                    int numero = Integer.parseInt(b.getFolio().substring(4));
+                    sigFolio = Math.max(sigFolio, numero + 1);
+                }
+            }
+            // ORDER BY id: se respeta el orden de llegada al volver a llenar la COLA
+            try (ResultSet rs = st.executeQuery("SELECT * FROM lista_espera ORDER BY id")) {
+                while (rs.next()) {
+                    int idCorrida = rs.getInt("id_corrida");
+                    Corrida c = corridas.buscar(x -> x.getId() == idCorrida);
+                    c.getListaEspera().encolar(new Pasajero(rs.getString("nombre"), rs.getInt("edad"),
+                            TipoPasajero.valueOf(rs.getString("tipo"))));
+                }
+            }
+        }
+        System.out.println("[BD] Datos cargados desde MySQL: " + corridas.tamanio() + " corridas, "
+                + boletos.tamanio() + " boletos.");
+    }
+
+    /** Primera vez: guarda en MySQL los datos de ejemplo que se crearon en memoria. */
+    private void guardarTodoEnMySQL() {
+        Persistencia.iniciarLote();
+        try {
+            for (Usuario u : usuarios) Persistencia.guardarUsuario(u);
+            for (Ruta r : rutas) Persistencia.guardarRuta(r);
+            for (Autobus a : autobuses) Persistencia.guardarAutobus(a);
+            for (Corrida c : corridas) {
+                Persistencia.guardarCorrida(c);
+                for (Pasajero p : c.getPasajerosEnEspera()) Persistencia.encolarEspera(c.getId(), p);
+            }
+            for (Boleto b : boletos) Persistencia.guardarBoleto(b);
+        } finally {
+            Persistencia.terminarLote();
+        }
+        System.out.println("[BD] Datos de ejemplo guardados en MySQL.");
     }
 
     // ------------------------------------------------------------------

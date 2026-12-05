@@ -1,6 +1,8 @@
 package com.example.boletos.model.dao;
 
 import com.example.boletos.DB.BaseDatos;
+import com.example.boletos.DB.Persistencia;
+import com.example.boletos.estructuras.Busqueda;
 import com.example.boletos.model.models.*;
 
 import java.time.Duration;
@@ -17,6 +19,7 @@ public class BoletoDao implements Dao<Boleto, String> {
         synchronized (BaseDatos.LOCK) {
             if (getById(boleto.getFolio()) != null) return false;
             db.boletos.agregar(boleto);
+            Persistencia.guardarBoleto(boleto);
             return true;
         }
     }
@@ -28,13 +31,17 @@ public class BoletoDao implements Dao<Boleto, String> {
         }
     }
 
-    /** Funcion 4 (por folio): recorre la lista enlazada de boletos. */
+    /**
+     * Funcion 4 (por folio): BUSQUEDA BINARIA.
+     * La lista de boletos siempre esta ordenada por folio (los folios son consecutivos
+     * y se agregan al final), se pasa a un arreglo y se busca partiendo a la mitad.
+     */
     @Override
-    public Boleto getById(String folio) {
+    public Boleto getById(String folio) {                             // CAMBIADO
         if (folio == null) return null;
-        String f = folio.trim();
+        String f = folio.trim().toUpperCase();
         synchronized (BaseDatos.LOCK) {
-            return db.boletos.buscar(b -> b.getFolio().equalsIgnoreCase(f));
+            return Busqueda.binaria(db.boletos.toList(), f, Boleto::getFolio);
         }
     }
 
@@ -52,7 +59,9 @@ public class BoletoDao implements Dao<Boleto, String> {
             Boleto b = getById(folio);
             if (b == null) return false;
             if (b.isVigente()) b.getCorrida().getMapa().liberar(b.getAsiento());
-            return db.boletos.eliminar(x -> x == b);
+            boolean ok = db.boletos.eliminar(x -> x == b);            // CAMBIADO
+            if (ok) Persistencia.borrarBoleto(b.getFolio());
+            return ok;
         }
     }
 
@@ -90,7 +99,9 @@ public class BoletoDao implements Dao<Boleto, String> {
             }
             List<Boleto> vendidos = new ArrayList<>();
             for (int i = 0; i < asientos.size(); i++) {
-                vendidos.add(db.nuevoBoleto(corrida, asientos.get(i), pasajeros.get(i), vendedor));
+                Boleto b = db.nuevoBoleto(corrida, asientos.get(i), pasajeros.get(i), vendedor);   // CAMBIADO
+                Persistencia.guardarBoleto(b);
+                vendidos.add(b);
             }
             return vendidos;
         }
@@ -121,6 +132,7 @@ public class BoletoDao implements Dao<Boleto, String> {
             origen.getMapa().liberar(boleto.getAsiento());
             destino.getMapa().ocupar(nuevoAsiento, boleto.getFolio());
             boleto.mover(destino, nuevoAsiento);
+            Persistencia.guardarBoleto(boleto);                       // NUEVO
             if (origen != destino) {
                 atenderListaEspera(origen);
             }
@@ -154,6 +166,7 @@ public class BoletoDao implements Dao<Boleto, String> {
             double reembolso = calcularReembolso(boleto);
             boleto.getCorrida().getMapa().liberar(boleto.getAsiento());
             boleto.cancelar(reembolso);
+            Persistencia.guardarBoleto(boleto);                       // NUEVO
             Boleto nuevo = atenderListaEspera(boleto.getCorrida());
             return new ResultadoCancelacion(boleto, nuevo);
         }
@@ -165,7 +178,10 @@ public class BoletoDao implements Dao<Boleto, String> {
             return null;
         }
         Pasajero siguiente = corrida.getListaEspera().desencolar();
+        Persistencia.desencolarEspera(corrida.getId());               // NUEVO
         int asiento = corrida.getMapa().primerLibre();
-        return db.nuevoBoleto(corrida, asiento, siguiente, "Lista de espera");
+        Boleto nuevo = db.nuevoBoleto(corrida, asiento, siguiente, "Lista de espera");
+        Persistencia.guardarBoleto(nuevo);
+        return nuevo;
     }
 }
