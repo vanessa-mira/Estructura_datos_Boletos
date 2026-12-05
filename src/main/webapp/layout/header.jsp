@@ -23,8 +23,6 @@
             </button>
             <div class="collapse navbar-collapse" id="menuPrincipal">
                 <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-                    <li class="nav-item"><a class="nav-link ${param.activo == 'inicio' ? 'active' : ''}" href="${ctx}/corrida">Comprar boletos</a></li>
-                    <li class="nav-item"><a class="nav-link ${param.activo == 'boleto' ? 'active' : ''}" href="${ctx}/boleto">Mis boletos</a></li>
                     <c:if test="${not empty sessionScope.usuario}">
                         <li class="nav-item"><a class="nav-link ${param.activo == 'taquilla' ? 'active' : ''}" href="${ctx}/taquilla">Taquilla</a></li>
                     </c:if>
