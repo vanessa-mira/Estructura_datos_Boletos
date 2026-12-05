@@ -30,13 +30,10 @@
                         <datalist id="ciudades">
                             <c:forEach items="${ciudades}" var="ciudad"><option value="${ciudad}"></option></c:forEach>
                         </datalist>
-                        <div class="col-md-6">
-                            <label class="form-label fw-semibold">Salida</label>
-                            <input type="date" name="fecha" class="form-control" value="${hoy}" min="${hoy}" required>
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label fw-semibold">Hora a partir de <small class="text-muted">(opcional)</small></label>
-                            <input type="time" name="hora" class="form-control">
+
+                        <div class="col-12">
+                             <label class="form-label fw-semibold">Fecha de salida</label>
+                             <input type="date" name="fecha" class="form-control" value="${hoy}" min="${hoy}" required>
                         </div>
                     </div>
 

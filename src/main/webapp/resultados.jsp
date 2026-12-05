@@ -9,14 +9,14 @@
 <c:url var="urlHora" value="/corrida">
     <c:param name="action" value="buscar"/>
     <c:param name="origen" value="${param.origen}"/><c:param name="destino" value="${param.destino}"/>
-    <c:param name="fecha" value="${param.fecha}"/><c:param name="hora" value="${param.hora}"/>
+    <c:param name="fecha" value="${param.fecha}"/>
     <c:param name="adultos" value="${adultos}"/><c:param name="ninos" value="${ninos}"/><c:param name="mayores" value="${mayores}"/>
     <c:param name="orden" value="hora"/>
 </c:url>
 <c:url var="urlPrecio" value="/corrida">
     <c:param name="action" value="buscar"/>
     <c:param name="origen" value="${param.origen}"/><c:param name="destino" value="${param.destino}"/>
-    <c:param name="fecha" value="${param.fecha}"/><c:param name="hora" value="${param.hora}"/>
+    <c:param name="fecha" value="${param.fecha}"/>
     <c:param name="adultos" value="${adultos}"/><c:param name="ninos" value="${ninos}"/><c:param name="mayores" value="${mayores}"/>
     <c:param name="orden" value="precio"/>
 </c:url>
@@ -46,31 +46,32 @@
                     <c:forEach items="${corridas}" var="c">
                         <div class="list-group-item py-3">
                             <div class="row align-items-center g-3">
-                                <div class="col-4 col-md-2">
-                                    <div class="hora-corrida">${c.horaTexto}</div>
-                                    <small class="text-muted">${c.fechaTexto}</small>
+                                <div class="col-4 col-md-3">
+                                    <div class="fs-4 fw-bold text-primary">${c.horaTexto} hrs.</div>
+                                    <small class="text-muted d-block">${c.fechaTexto}</small>
+                                    <small class="text-muted"><i class="bi bi-clock"></i> Duración: ${c.ruta.duracion}</small>
                                 </div>
-                                <div class="col-8 col-md-6">
+                                <div class="col-8 col-md-5">
                                     <strong><c:out value="${c.ruta.nombre}"/></strong><br>
-                                    <small class="text-muted">Duración ${c.ruta.duracion} · Autobús ${c.autobus.numeroEconomico}</small><br>
-                                    <span class="badge ${c.estado == 'Disponible' ? 'bg-success' : 'bg-warning text-dark'}">${c.estado}</span>
+                                    <small class="text-muted">Autobús ${c.autobus.numeroEconomico}</small><br>
+                                    <span class="badge ${c.estado == 'Disponible' ? 'bg-success' : 'bg-warning text-dark'} mt-1">${c.estado}</span>
                                     <small class="text-muted ms-1">
                                         <c:choose>
                                             <c:when test="${c.llena}">Sin lugares · ${c.enEspera} en lista de espera</c:when>
-                                            <c:otherwise>${c.libres} asientos libres</c:otherwise>
+                                            <c:otherwise>${c.libres} asientos disponibles</c:otherwise>
                                         </c:choose>
                                     </small>
                                 </div>
                                 <div class="col-12 col-md-4 text-md-end">
-                                    <small class="text-muted">Desde</small>
-                                    <div class="fs-5 fw-bold"><fmt:formatNumber value="${c.ruta.precioBase}" pattern="$#,##0.00"/></div>
+                                    <small class="text-muted d-block">Precio</small>
+                                    <div class="fs-4 fw-bold text-dark mb-1"><fmt:formatNumber value="${c.ruta.precioBase}" pattern="$#,##0.00"/></div>
                                     <c:url var="urlAsientos" value="/corrida">
                                         <c:param name="action" value="asientos"/>
                                         <c:param name="idCorrida" value="${c.id}"/>
                                         <c:param name="adultos" value="${adultos}"/><c:param name="ninos" value="${ninos}"/><c:param name="mayores" value="${mayores}"/>
                                     </c:url>
                                     <a class="btn ${c.llena ? 'btn-outline-secondary' : 'btn-primary'}" href="${urlAsientos}">
-                                        ${c.llena ? 'Lista de espera' : 'Elegir asiento'}
+                                        ${c.llena ? 'Lista de espera' : 'Seleccionar'}
                                     </a>
                                 </div>
                             </div>
