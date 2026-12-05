@@ -52,7 +52,6 @@
             </div>
         </div>
         <div class="card-footer d-flex flex-wrap gap-2 no-print">
-            <button class="btn btn-outline-secondary btn-sm" type="button" onclick="window.print()"><i class="bi bi-printer me-1"></i>Imprimir</button>
             <c:if test="${b.vigente and b.corrida.vendible}">
                 <a class="btn btn-outline-primary btn-sm" href="${ctx}/boleto?action=modificar&folio=${b.folio}">Cambiar asiento / fecha</a>
                 <form action="${ctx}/boleto" method="post" class="d-inline"

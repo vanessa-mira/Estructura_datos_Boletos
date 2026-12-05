@@ -12,7 +12,7 @@ import jakarta.servlet.http.HttpSession;
 
 import java.io.IOException;
 
-/** Inicio de sesion del personal (vendedor y administrador). */
+/** Inicio de sesion del administrador. */
 @WebServlet(name = "LoginServlet", value = "/login")
 public class LoginServlet extends HttpServlet {
     private final UsuarioDao dao = new UsuarioDao();
@@ -42,6 +42,6 @@ public class LoginServlet extends HttpServlet {
         session.setAttribute("idRol", usuario.getIdRol());
 
         boolean destinoSeguro = destino.startsWith("/") && !destino.startsWith("//") && !destino.contains("\\");
-        response.sendRedirect(request.getContextPath() + (destinoSeguro ? destino : "/taquilla"));
+        response.sendRedirect(request.getContextPath() + (destinoSeguro ? destino : "/ruta"));
     }
 }

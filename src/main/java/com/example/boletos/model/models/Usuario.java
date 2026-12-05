@@ -5,8 +5,7 @@ public class Usuario {
     private String nombre;
     private String usuario;
     private String contrasena;
-    private Rol rol = Rol.VENDEDOR;
-
+    private Rol rol = Rol.ADMINISTRADOR;
     public Usuario() {}
 
     public Usuario(int id, String nombre, String usuario, String contrasena, Rol rol) {

@@ -18,14 +18,13 @@ import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 /**
- * Reglas de acceso (como FiltroAutenticacion del proyecto de eventos):
+ * Reglas de acceso:
  *  - Publico (cliente, sin cuenta): inicio, buscar corridas, asientos, comprar, consultar boleto, lista de espera.
- *  - Vendedor o administrador: /taquilla.
- *  - Solo administrador: /ruta, /autobus, /usuario, /reporte y la gestion de corridas.
+ *  - Solo administrador: /ruta, /autobus, /usuario y la gestion de corridas.
  */
 @WebFilter(urlPatterns = {"/*"})
 public class FiltroAutenticacion extends HttpFilter {
-    private static final List<String> SOLO_ADMIN = List.of("/ruta", "/autobus", "/usuario", "/reporte");
+    private static final List<String> SOLO_ADMIN = List.of("/ruta", "/autobus", "/usuario");
     private static final List<String> ACCIONES_CORRIDA_ADMIN = List.of("gestion", "programar", "cancelar");
 
     @Override
@@ -60,7 +59,7 @@ public class FiltroAutenticacion extends HttpFilter {
         String accion = request.getParameter("action");
         boolean soloAdmin = SOLO_ADMIN.contains(path)
                 || (path.equals("/corrida") && accion != null && ACCIONES_CORRIDA_ADMIN.contains(accion));
-        boolean requiereLogin = soloAdmin || path.equals("/taquilla");
+        boolean requiereLogin = soloAdmin;
 
         if (requiereLogin && usuario == null) {
             String destino = path;
@@ -72,7 +71,7 @@ public class FiltroAutenticacion extends HttpFilter {
         }
         if (soloAdmin && !usuario.isAdministrador()) {
             Util.error(request, "Solo el administrador puede entrar a esa sección.");
-            response.sendRedirect(ctx + "/taquilla");
+            response.sendRedirect(ctx + "/");
             return;
         }
         chain.doFilter(req, res);

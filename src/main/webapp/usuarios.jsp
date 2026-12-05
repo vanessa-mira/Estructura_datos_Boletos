@@ -20,9 +20,7 @@
                 <input type="text" name="usuario" class="form-control" required></div>
             <div class="col-md-2"><label class="form-label fw-semibold">Contraseña</label>
                 <input type="password" name="contra" class="form-control" required></div>
-            <div class="col-md-2"><label class="form-label fw-semibold">Rol</label>
-                <select name="rol" class="form-select"><option value="VENDEDOR">Vendedor</option><option value="ADMINISTRADOR">Administrador</option></select></div>
-            <div class="col-md-2 d-grid"><button class="btn btn-primary" type="submit">Crear</button></div>
+            <div class="col-md-4 d-grid"><button class="btn btn-primary" type="submit">Crear</button></div>
         </form>
 
         <h2 class="h5">Usuarios del sistema</h2>
