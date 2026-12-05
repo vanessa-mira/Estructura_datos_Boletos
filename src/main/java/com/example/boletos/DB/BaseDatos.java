@@ -71,7 +71,7 @@ public final class BaseDatos {
     /** Lee todas las tablas de MySQL y llena las listas, las matrices y las colas. */
     private void cargarDesdeMySQL() throws SQLException {
         try (Connection con = Persistencia.conectar(); Statement st = con.createStatement()) {
-            try (ResultSet rs = st.executeQuery("SELECT * FROM usuarios ORDER BY id")) {
+            try (ResultSet rs = st.executeQuery("SELECT * FROM usuarios WHERE id_rol = 1 ORDER BY id")) {
                 while (rs.next()) {
                     usuarios.agregar(new Usuario(rs.getInt("id"), rs.getString("nombre"), rs.getString("usuario"),
                             rs.getString("contrasena"), Rol.deId(rs.getInt("id_rol"))));
@@ -161,8 +161,6 @@ public final class BaseDatos {
 
     private void cargarDatosDeEjemplo() {
         usuarios.agregar(new Usuario(sigUsuario++, "Administrador General", "admin", "admin123", Rol.ADMINISTRADOR));
-        usuarios.agregar(new Usuario(sigUsuario++, "Taquillero Demo", "taquilla", "taquilla123", Rol.VENDEDOR));
-
         rutas.agregar(new Ruta(sigRuta++, "Cuernavaca", "Ciudad de México", "1 h 30 min", 180));
         rutas.agregar(new Ruta(sigRuta++, "Ciudad de México", "Cuernavaca", "1 h 30 min", 180));
         rutas.agregar(new Ruta(sigRuta++, "Cuernavaca", "Acapulco", "4 h 30 min", 520));
@@ -205,7 +203,7 @@ public final class BaseDatos {
                 int asiento = 1 + azar.nextInt(c.getMapa().getCapacidad());
                 if (!c.getMapa().estaLibre(asiento)) continue;
                 nuevoBoleto(c, asiento,
-                        new Pasajero(nombres[n++ % nombres.length], 18 + azar.nextInt(50), TipoPasajero.GENERAL), "taquilla");
+                        new Pasajero(nombres[n++ % nombres.length], 18 + azar.nextInt(50), TipoPasajero.GENERAL), "Web(Cliente)");
             }
         }
 

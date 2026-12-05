@@ -12,7 +12,7 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
 
-/** CRUD de usuarios: vendedores y administradores (solo administrador). POST: action=crear | eliminar. */
+/** CRUD de usuarios administradores (solo administrador). POST: action=crear | eliminar. */
 @WebServlet(name = "UsuarioServlet", value = "/usuario")
 public class UsuarioServlet extends HttpServlet {
     private final UsuarioDao dao = new UsuarioDao();
@@ -40,10 +40,9 @@ public class UsuarioServlet extends HttpServlet {
             String nombre = Util.texto(request.getParameter("nombre"));
             String usuario = Util.texto(request.getParameter("usuario"));
             String contra = request.getParameter("contra") == null ? "" : request.getParameter("contra");
-            Rol rol = "ADMINISTRADOR".equals(request.getParameter("rol")) ? Rol.ADMINISTRADOR : Rol.VENDEDOR;
             if (nombre.isEmpty() || usuario.isEmpty() || contra.isEmpty()) {
                 Util.error(request, "Todos los campos del usuario son obligatorios.");
-            } else if (dao.create(new Usuario(0, nombre, usuario, contra, rol))) {
+            } else if (dao.create(new Usuario(0, nombre, usuario, contra, Rol.ADMINISTRADOR))) {
                 Util.ok(request, "Usuario creado.");
             } else {
                 Util.error(request, "Ese nombre de usuario ya existe.");

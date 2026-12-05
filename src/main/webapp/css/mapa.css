@@ -25,7 +25,3 @@
 .boleto.cancelado { border-left-color: #dc3545 !important; opacity: .85; }
 .folio { font-family: ui-monospace, Consolas, monospace; font-weight: 700; letter-spacing: .05em; }
 
-@media print {
-    header, footer, .no-print { display: none !important; }
-    body { background: #fff !important; }
-}

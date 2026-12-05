@@ -11,8 +11,7 @@
         <div class="card shadow-sm">
             <div class="card-body p-4">
                 <h1 class="h4 mb-1">Acceso del personal</h1>
-                <p class="text-muted small">Solo para vendedores (taquilla) y administradores. Los clientes no necesitan cuenta.</p>
-                <form action="${ctx}/login" method="post">
+                <p class="text-muted small">Solo para administradores. Los clientes no necesitan cuenta.</p>                <form action="${ctx}/login" method="post">
                     <input type="hidden" name="destino" value="<c:out value='${destino}'/>">
                     <div class="mb-3">
                         <label class="form-label fw-semibold">Usuario</label>
@@ -26,7 +25,7 @@
                 </form>
                 <div class="bg-light rounded p-3 mt-4 small">
                     <strong>Cuentas de demostración</strong><br>
-                    Vendedor: <code>taquilla</code> / <code>taquilla123</code><br>
+
                     Administrador: <code>admin</code> / <code>admin123</code>
                 </div>
             </div>
