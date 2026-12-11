@@ -1,6 +1,7 @@
 package com.example.boletos.controller.filters;
 
 import com.example.boletos.model.models.Usuario;
+import com.example.boletos.utils.MisBoletos;
 import com.example.boletos.utils.Util;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -20,7 +21,7 @@ import java.util.List;
 /**
  * Reglas de acceso:
  *  - Publico (cliente, sin cuenta): inicio, buscar corridas, asientos, comprar, consultar boleto, lista de espera.
- *  - Solo administrador: /ruta, /autobus, /usuario y la gestion de corridas.
+ *  - Solo administrador: /ruta, /autobus, /usuario, la gestion de corridas y el historial de boletos.
  */
 @WebFilter(urlPatterns = {"/*"})
 public class FiltroAutenticacion extends HttpFilter {
@@ -58,7 +59,8 @@ public class FiltroAutenticacion extends HttpFilter {
 
         String accion = request.getParameter("action");
         boolean soloAdmin = SOLO_ADMIN.contains(path)
-                || (path.equals("/corrida") && accion != null && ACCIONES_CORRIDA_ADMIN.contains(accion));
+                || (path.equals("/corrida") && accion != null && ACCIONES_CORRIDA_ADMIN.contains(accion))
+                || (path.equals("/boleto") && "historial".equals(accion));   // historial de boletos
         boolean requiereLogin = soloAdmin;
 
         if (requiereLogin && usuario == null) {
@@ -74,6 +76,8 @@ public class FiltroAutenticacion extends HttpFilter {
             response.sendRedirect(ctx + "/");
             return;
         }
+        // Cuantos boletos ha comprado el cliente en este navegador (contador de "Mis boletos" en el menu)
+        request.setAttribute("numMisBoletos", MisBoletos.cuantos(request));
         chain.doFilter(req, res);
     }
 }

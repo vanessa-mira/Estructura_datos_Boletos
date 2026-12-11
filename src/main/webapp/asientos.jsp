@@ -6,7 +6,9 @@
     <jsp:param name="activo" value="inicio"/>
 </jsp:include>
 
-<a class="btn btn-link px-0 mb-2" href="javascript:history.back()"><i class="bi bi-arrow-left"></i> Volver a los resultados</a>
+<jsp:include page="/layout/navegacion.jsp">
+    <jsp:param name="textoRegresar" value="Volver a los resultados"/>
+</jsp:include>
 <div class="card shadow-sm">
     <div class="card-body">
         <h1 class="h4">Elige tu asiento</h1>
@@ -29,22 +31,38 @@
                 </div>
                 <form action="${ctx}/espera" method="post">
                     <input type="hidden" name="idCorrida" value="${corrida.id}">
+                    <input type="hidden" name="adultos" value="${adultos}">
+                    <input type="hidden" name="estudiantes" value="${estudiantes}">
+                    <input type="hidden" name="ninos" value="${ninos}">
+                    <input type="hidden" name="mayores" value="${mayores}">
+                    <%-- Tipo sugerido: el primero que se eligio en el inicio (o el que ya se habia enviado) --%>
+                    <c:choose>
+                        <c:when test="${not empty param.tipo}"><c:set var="tipoEspera" value="${param.tipo}"/></c:when>
+                        <c:when test="${adultos > 0}"><c:set var="tipoEspera" value="GENERAL"/></c:when>
+                        <c:when test="${estudiantes > 0}"><c:set var="tipoEspera" value="ESTUDIANTE"/></c:when>
+                        <c:when test="${mayores > 0}"><c:set var="tipoEspera" value="ADULTO_MAYOR"/></c:when>
+                        <c:otherwise><c:set var="tipoEspera" value="NINO"/></c:otherwise>
+                    </c:choose>
                     <div class="row g-3">
                         <div class="col-md-5">
-                            <label class="form-label fw-semibold">Nombre completo</label>
-                            <input type="text" name="nombre" class="form-control" required minlength="3" maxlength="80">
+                            <label class="form-label fw-semibold" for="esperaNombre">Nombre completo</label>
+                            <input type="text" id="esperaNombre" name="nombre" class="form-control ${not empty errorNombre ? 'is-invalid' : ''}"
+                                   value="<c:out value='${param.nombre}'/>" required minlength="3" maxlength="80" placeholder="Nombre y apellido">
+                            <c:if test="${not empty errorNombre}"><div class="invalid-feedback"><c:out value="${errorNombre}"/></div></c:if>
                         </div>
                         <div class="col-md-3">
-                            <label class="form-label fw-semibold">Edad</label>
-                            <input type="number" name="edad" class="form-control" min="0" max="120" required>
+                            <label class="form-label fw-semibold" for="esperaEdad">Edad</label>
+                            <input type="number" id="esperaEdad" name="edad" class="form-control ${not empty errorEdad ? 'is-invalid' : ''}"
+                                   value="<c:out value='${param.edad}'/>" min="0" max="120" required>
+                            <c:if test="${not empty errorEdad}"><div class="invalid-feedback"><c:out value="${errorEdad}"/></div></c:if>
                         </div>
                         <div class="col-md-4">
-                            <label class="form-label fw-semibold">Tipo de pasajero</label>
-                            <select name="tipo" class="form-select">
-                                <option value="GENERAL">General</option>
-                                <option value="ESTUDIANTE">Estudiante</option>
-                                <option value="NINO">Niño</option>
-                                <option value="ADULTO_MAYOR">Adulto mayor</option>
+                            <label class="form-label fw-semibold" for="esperaTipo">Tipo de pasajero</label>
+                            <select id="esperaTipo" name="tipo" class="form-select">
+                                <option value="GENERAL" ${tipoEspera == 'GENERAL' ? 'selected' : ''}>General</option>
+                                <option value="ESTUDIANTE" ${tipoEspera == 'ESTUDIANTE' ? 'selected' : ''}>Estudiante</option>
+                                <option value="NINO" ${tipoEspera == 'NINO' ? 'selected' : ''}>Niño</option>
+                                <option value="ADULTO_MAYOR" ${tipoEspera == 'ADULTO_MAYOR' ? 'selected' : ''}>Tercera edad</option>
                             </select>
                         </div>
                     </div>
@@ -52,11 +70,20 @@
                 </form>
             </c:when>
             <c:otherwise>
-                <p>Selecciona <strong>${total}</strong> asiento(s).</p>
+                <c:if test="${corrida.libres < total}">
+                    <%-- No alcanzan los asientos: avisar en lugar de dejar al usuario atorado --%>
+                    <div class="alert alert-warning">
+                        <i class="bi bi-exclamation-triangle me-1"></i>
+                        Solo quedan <strong>${corrida.libres}</strong> asiento(s) libre(s) y son <strong>${total}</strong> pasajero(s).
+                        Regresa y elige otro horario, o cambia la cantidad de pasajeros en el inicio.
+                    </div>
+                </c:if>
+                <p>Selecciona <strong>${total}</strong> asiento(s), uno por cada pasajero.</p>
                 <form id="formAsientos" action="${ctx}/boleto" method="get">
                     <input type="hidden" name="action" value="comprar">
                     <input type="hidden" name="idCorrida" value="${corrida.id}">
                     <input type="hidden" name="adultos" value="${adultos}">
+                    <input type="hidden" name="estudiantes" value="${estudiantes}">
                     <input type="hidden" name="ninos" value="${ninos}">
                     <input type="hidden" name="mayores" value="${mayores}">
                     <c:set var="tipoInput" value="checkbox" scope="request"/>

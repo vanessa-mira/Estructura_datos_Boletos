@@ -6,6 +6,8 @@
     <jsp:param name="activo" value="login"/>
 </jsp:include>
 
+<jsp:include page="/layout/navegacion.jsp"/>
+
 <div class="row justify-content-center">
     <div class="col-md-6 col-lg-4">
         <div class="card shadow-sm">

@@ -25,3 +25,15 @@
 .boleto.cancelado { border-left-color: #dc3545 !important; opacity: .85; }
 .folio { font-family: ui-monospace, Consolas, monospace; font-weight: 700; letter-spacing: .05em; }
 
+
+/* Botones de navegacion (regresar / inicio) */
+.navegacion .btn { min-width: 7rem; }
+
+/* Pantalla de gracias */
+.gracias-icono { font-size: 4rem; line-height: 1; color: #198754; }
+
+/* Al imprimir solo sale el boleto */
+@media print {
+    header, footer, .no-print { display: none !important; }
+    .boleto { break-inside: avoid; }
+}

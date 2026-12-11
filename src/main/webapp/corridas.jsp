@@ -6,6 +6,8 @@
     <jsp:param name="activo" value="admin"/>
 </jsp:include>
 
+<jsp:include page="/layout/navegacion.jsp"/>
+
 <div class="card shadow-sm">
     <div class="card-body">
         <h1 class="h4 mb-3">Administración</h1>

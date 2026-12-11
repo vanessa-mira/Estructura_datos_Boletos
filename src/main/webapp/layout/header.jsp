@@ -23,8 +23,17 @@
             </button>
             <div class="collapse navbar-collapse" id="menuPrincipal">
                 <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    <li class="nav-item"><a class="nav-link ${param.activo == 'inicio' ? 'active' : ''}" href="${ctx}/corrida"><i class="bi bi-house-door me-1"></i>Inicio</a></li>
+                    <li class="nav-item">
+                        <a class="nav-link ${param.activo == 'mis' ? 'active' : ''}" href="${ctx}/boleto?action=mis">
+                            <i class="bi bi-ticket-detailed me-1"></i>Mis boletos
+                            <c:if test="${numMisBoletos > 0}"><span class="badge rounded-pill bg-warning text-dark">${numMisBoletos}</span></c:if>
+                        </a>
+                    </li>
+                    <li class="nav-item"><a class="nav-link ${param.activo == 'boleto' ? 'active' : ''}" href="${ctx}/boleto"><i class="bi bi-search me-1"></i>Consultar boleto</a></li>
                     <c:if test="${sessionScope.idRol == 1}">
-                        <li class="nav-item"><a class="nav-link ${param.activo == 'admin' ? 'active' : ''}" href="${ctx}/ruta">Administración</a></li>
+                        <li class="nav-item"><a class="nav-link ${param.activo == 'admin' ? 'active' : ''}" href="${ctx}/ruta"><i class="bi bi-gear me-1"></i>Administración</a></li>
+                        <li class="nav-item"><a class="nav-link ${param.activo == 'historial' ? 'active' : ''}" href="${ctx}/boleto?action=historial"><i class="bi bi-clock-history me-1"></i>Historial de boletos</a></li>
                     </c:if>
                 </ul>
                 <div class="d-flex align-items-center gap-2">
@@ -55,6 +64,14 @@
             <c:remove var="flashError" scope="session"/>
         </c:if>
         <c:if test="${not empty error}">
-            <div class="alert alert-danger"><i class="bi bi-exclamation-triangle me-2"></i><c:out value="${error}"/></div>
+            <%-- Mensaje de error con la lista de lo que hay que corregir --%>
+            <div class="alert alert-danger" role="alert">
+                <i class="bi bi-exclamation-triangle me-2"></i><strong><c:out value="${error}"/></strong>
+                <c:if test="${not empty errores}">
+                    <ul class="mb-0 mt-2">
+                        <c:forEach items="${errores}" var="e"><li><c:out value="${e}"/></li></c:forEach>
+                    </ul>
+                </c:if>
+            </div>
         </c:if>
 

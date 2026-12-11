@@ -10,18 +10,26 @@
     <c:param name="action" value="buscar"/>
     <c:param name="origen" value="${param.origen}"/><c:param name="destino" value="${param.destino}"/>
     <c:param name="fecha" value="${param.fecha}"/>
-    <c:param name="adultos" value="${adultos}"/><c:param name="ninos" value="${ninos}"/><c:param name="mayores" value="${mayores}"/>
+    <c:param name="adultos" value="${adultos}"/><c:param name="estudiantes" value="${estudiantes}"/><c:param name="ninos" value="${ninos}"/><c:param name="mayores" value="${mayores}"/>
     <c:param name="orden" value="hora"/>
 </c:url>
 <c:url var="urlPrecio" value="/corrida">
     <c:param name="action" value="buscar"/>
     <c:param name="origen" value="${param.origen}"/><c:param name="destino" value="${param.destino}"/>
     <c:param name="fecha" value="${param.fecha}"/>
-    <c:param name="adultos" value="${adultos}"/><c:param name="ninos" value="${ninos}"/><c:param name="mayores" value="${mayores}"/>
+    <c:param name="adultos" value="${adultos}"/><c:param name="estudiantes" value="${estudiantes}"/><c:param name="ninos" value="${ninos}"/><c:param name="mayores" value="${mayores}"/>
     <c:param name="orden" value="precio"/>
 </c:url>
 
-<a class="btn btn-link px-0 mb-2" href="${ctx}/corrida"><i class="bi bi-arrow-left"></i> Nueva búsqueda</a>
+<c:url var="urlCambiar" value="/corrida">
+    <c:param name="origen" value="${param.origen}"/><c:param name="destino" value="${param.destino}"/>
+    <c:param name="fecha" value="${param.fecha}"/>
+    <c:param name="adultos" value="${adultos}"/><c:param name="estudiantes" value="${estudiantes}"/><c:param name="ninos" value="${ninos}"/><c:param name="mayores" value="${mayores}"/>
+</c:url>
+<jsp:include page="/layout/navegacion.jsp">
+    <jsp:param name="regresar" value="${urlCambiar}"/>
+    <jsp:param name="textoRegresar" value="Cambiar búsqueda"/>
+</jsp:include>
 <div class="card shadow-sm">
     <div class="card-body">
         <h1 class="h4">Corridas disponibles</h1>
@@ -30,6 +38,7 @@
             <strong><c:out value="${empty param.destino ? 'Cualquier destino' : param.destino}"/></strong>
             <c:if test="${not empty param.fecha}"> · <c:out value="${param.fecha}"/></c:if>
             · ${total} pasajero(s)
+            <c:if test="${estudiantes > 0}">(${estudiantes} estudiante(s))</c:if>
         </p>
         <div class="mb-3">
             Ordenar por:
@@ -39,7 +48,11 @@
 
         <c:choose>
             <c:when test="${empty corridas}">
-                <div class="text-center text-muted py-5">No encontramos corridas con esos datos. Prueba con otra fecha u otra ciudad.</div>
+                <div class="text-center text-muted py-5">
+                    <i class="bi bi-calendar-x fs-1 d-block mb-2"></i>
+                    No encontramos corridas con esos datos. Prueba con otra fecha, otro horario u otra ciudad.
+                    <div class="mt-3"><a class="btn btn-primary" href="<c:out value='${urlCambiar}'/>"><i class="bi bi-arrow-left me-1"></i>Cambiar búsqueda</a></div>
+                </div>
             </c:when>
             <c:otherwise>
                 <div class="list-group list-group-flush">
@@ -68,7 +81,7 @@
                                     <c:url var="urlAsientos" value="/corrida">
                                         <c:param name="action" value="asientos"/>
                                         <c:param name="idCorrida" value="${c.id}"/>
-                                        <c:param name="adultos" value="${adultos}"/><c:param name="ninos" value="${ninos}"/><c:param name="mayores" value="${mayores}"/>
+                                        <c:param name="adultos" value="${adultos}"/><c:param name="estudiantes" value="${estudiantes}"/><c:param name="ninos" value="${ninos}"/><c:param name="mayores" value="${mayores}"/>
                                     </c:url>
                                     <a class="btn ${c.llena ? 'btn-outline-secondary' : 'btn-primary'}" href="${urlAsientos}">
                                         ${c.llena ? 'Lista de espera' : 'Seleccionar'}

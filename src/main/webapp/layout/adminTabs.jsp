@@ -4,4 +4,5 @@
     <li class="nav-item"><a class="nav-link ${param.seccion == 'rutas' ? 'active' : ''}" href="${ctx}/ruta">Rutas</a></li>
     <li class="nav-item"><a class="nav-link ${param.seccion == 'autobuses' ? 'active' : ''}" href="${ctx}/autobus">Autobuses</a></li>
     <li class="nav-item"><a class="nav-link ${param.seccion == 'corridas' ? 'active' : ''}" href="${ctx}/corrida?action=gestion">Corridas</a></li>
+    <li class="nav-item"><a class="nav-link ${param.seccion == 'historial' ? 'active' : ''}" href="${ctx}/boleto?action=historial"><i class="bi bi-clock-history me-1"></i>Historial de boletos</a></li>
 </ul>

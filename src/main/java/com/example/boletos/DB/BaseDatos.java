@@ -137,7 +137,6 @@ public final class BaseDatos {
                 + boletos.tamanio() + " boletos.");
     }
 
-    /** Primera vez: guarda en MySQL los datos de ejemplo que se crearon en memoria. */
     private void guardarTodoEnMySQL() {
         Persistencia.iniciarLote();
         try {
@@ -155,12 +154,10 @@ public final class BaseDatos {
         System.out.println("[BD] Datos de ejemplo guardados en MySQL.");
     }
 
-    // ------------------------------------------------------------------
     // Datos de ejemplo para la demostracion
-    // ------------------------------------------------------------------
 
     private void cargarDatosDeEjemplo() {
-        usuarios.agregar(new Usuario(sigUsuario++, "Administrador General", "admin", "admin123", Rol.ADMINISTRADOR));
+        usuarios.agregar(new Usuario(sigUsuario++, "Administrador General", "monse", "monse123", Rol.ADMINISTRADOR));
         rutas.agregar(new Ruta(sigRuta++, "Cuernavaca", "Ciudad de México", "1 h 30 min", 180));
         rutas.agregar(new Ruta(sigRuta++, "Ciudad de México", "Cuernavaca", "1 h 30 min", 180));
         rutas.agregar(new Ruta(sigRuta++, "Cuernavaca", "Acapulco", "4 h 30 min", 520));

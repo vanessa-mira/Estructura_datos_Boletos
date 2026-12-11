@@ -75,7 +75,7 @@ public class BoletoDao implements Dao<Boleto, String> {
     }
 
     /**
-     * Funciones 2 y 3: compra uno o varios boletos de una corrida. Es "todo o nada":
+     * Funciones 2 y 3: compra uno o varios boletos de una corrida:
      * si algun asiento ya esta ocupado no se vende ninguno (evita la sobreventa).
      * @throws IllegalStateException con el mensaje a mostrar al usuario
      */

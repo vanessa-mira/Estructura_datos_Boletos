@@ -6,7 +6,10 @@
     <jsp:param name="activo" value="boleto"/>
 </jsp:include>
 
-<a class="btn btn-link px-0 mb-2" href="${ctx}/boleto?folio=${boleto.folio}"><i class="bi bi-arrow-left"></i> Volver al boleto</a>
+<jsp:include page="/layout/navegacion.jsp">
+    <jsp:param name="regresar" value="${ctx}/boleto?folio=${boleto.folio}"/>
+    <jsp:param name="textoRegresar" value="Volver al boleto"/>
+</jsp:include>
 <div class="card shadow-sm">
     <div class="card-body">
         <h1 class="h4">Modificar boleto ${boleto.folio}</h1>

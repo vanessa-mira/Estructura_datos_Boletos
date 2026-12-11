@@ -37,7 +37,7 @@ public class MapaAsientos {
         return COLUMNAS;
     }
 
-    /** Numero de asiento (1..capacidad) de una celda; 0 si la celda no existe en el camion. */
+    /// Numero de asiento (1..capacidad) de una celda; 0 si la celda no existe en el camion.
     public int numeroDe(int fila, int columna) {
         int n = fila * COLUMNAS + columna + 1;
         return n <= capacidad ? n : 0;
